@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>山田太郎 | Web Designer Portfolio</title>
+    <style>
+        /* =========================================
+           CSS変数 (カラースキームとテーマ設定)
+        ========================================= */
+        :root {
+            /* ライトモード (デフォルト) */
+            --bg-color: #ECF0F1;
+            --text-color: #333333;
+            --text-light: #666666;
+            --main-color: #2C3E50;
+            --main-color-hover: #34495e;
+            --accent-color: #E74C3C;
+            --accent-color-hover: #c0392b;
+            --card-bg: #FFFFFF;
+            --nav-bg: rgba(236, 240, 241, 0.95);
+            --border-color: #dcdde1;
+        }
+
+        /* ダークモード設定 */
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --text-light: #a0a0a0;
+            --main-color: #82b1ff; /* ダークモードで見やすいブルーに変更 */
+            --main-color-hover: #b3d4ff;
+            --accent-color: #ff5252;
+            --accent-color-hover: #ff7979;
+            --card-bg: #1e1e1e;
+            --nav-bg: rgba(18, 18, 18, 0.95);
+            --border-color: #333333;
+        }
+
+        /* =========================================
+           リセット & 基本設定
+        ========================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* 共通コンテナ */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 0;
+        }
+
+        /* セクションタイトル */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--main-color);
+            margin-bottom: 3rem;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background-color: var(--accent-color);
+        }
+
+        /* ボタンのスタイル */
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            box-shadow: 0 4px 6px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-color-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(231, 76, 60, 0.4);
+            color: #ffffff;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--main-color);
+            border: 2px solid var(--main-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--main-color);
+            color: var(--bg-color);
+        }
+
+        /* =========================================
+           ナビゲーション
+        ========================================= */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--main-color);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-links li a {
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links li a:hover {
+            color: var(--accent-color);
+        }
+
+        /* ダークモードトグルボタン */
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+        }
+
+        .theme-toggle svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .moon-icon { display: none; }
+        [data-theme="dark"] .sun-icon { display: none; }
+        [data-theme="dark"] .moon-icon { display: block; }
+
+        /* ハンバーガーメニュー (モバイル用) */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background-color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        /* =========================================
+           1. ヒーローセクション
+        ========================================= */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            background: linear-gradient(135deg, rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.7)), url('https://images.unsplash.com/photo-1507238692062-7945c5040d7c?auto=format&fit=crop&q=80&w=1920') center/cover;
+            color: #ffffff;
+            padding-top: 80px; /* ナビゲーションの高さ分 */
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+            opacity: 0.9;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        /* =========================================
+           2. 自己紹介セクション (About)
+        ========================================= */
+        .about-content {
+            display: flex;
+            align-items: center;
+            gap: 4rem;
+        }
+
+        .about-image {
+            flex: 1;
+            text-align: center;
+        }
+
+        .about-image img {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin: 0 auto;
+            border: 5px solid var(--card-bg);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .about-text {
+            flex: 2;
+        }
+
+        .about-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .highlight {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .hobbies {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--main-color);
+        }
+
+        /* =========================================
+           3. スキルセクション (Skills)
+        ========================================= */
+        .skills-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .skill-category {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .skill-category:hover {
+            transform: translateY(-5px);
+        }
+
+        .skill-category h3 {
+            color: var(--main-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .skill-list li {
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .skill-list li:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .skill-name {
+            font-weight: bold;
+            display: block;
+        }
+
+        .skill-desc {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* =========================================
+           4. 実績セクション (Works)
+        ========================================= */
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .work-card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .work-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .work-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .work-info {
+            padding: 1.5rem;
+        }
+
+        .work-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--main-color);
+        }
+
+        .work-category {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .work-desc {
+            font-size: 0.95rem;
+            color: var(--text-light);
+        }
+
+        /* =========================================
+           5. お問い合わせセクション (Contact)
+        ========================================= */
+        #contact {
+            background-color: var(--card-bg);
+            margin-top: 50px;
+            padding-bottom: 100px;
+        }
+
+        .contact-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .contact-text {
+            margin-bottom: 2rem;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            color: var(--main-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .social-links {
+            margin-top: 3rem;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .social-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--bg-color);
+            color: var(--main-color);
+            transition: all 0.3s ease;
+        }
+
+        .social-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .social-icon:hover {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            transform: translateY(-3px);
+        }
+
+        /* =========================================
+           フッター
+        ========================================= */
+        footer {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            text-align: center;
+            padding: 2rem 0;
+            font-size: 0.9rem;
+        }
+
+        /* =========================================
+           アニメーションクラス
+        ========================================= */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .fade-in.appear {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =========================================
+           レスポンシブデザイン (スマホ・タブレット)
+        ========================================= */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 60px; /* ナビバーの高さ */
+                right: -100%;
+                width: 100%;
+                height: calc(100vh - 60px);
+                background-color: var(--nav-bg);
+                flex-direction: column;
+                justify-content: center;
+                gap: 2rem;
+                transition: right 0.3s ease;
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .nav-links li {
+                font-size: 1.2rem;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .about-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 2rem;
+            }
+
+            .hobbies {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ナビゲーションバー -->
+    <nav>
+        <div class="nav-container">
+            <a href="#hero" class="logo">Yamada Taro</a>
+            
+            <ul class="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#works">Works</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li>
+                    <!-- ダークモード切り替えボタン -->
+                    <button class="theme-toggle" id="theme-toggle" aria-label="テーマ切り替え">
+                        <!-- 太陽アイコン -->
+                        <svg class="sun-icon" viewBox="0 0 24 24">
+                            <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z" />
+                        </svg>
+                        <!-- 月アイコン -->
+                        <svg class="moon-icon" viewBox="0 0 24 24">
+                            <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </li>
+            </ul>
+
+            <!-- モバイル用ハンバーガーメニュー -->
+            <div class="menu-toggle" id="mobile-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. ヒーローセクション -->
+    <header id="hero">
+        <div class="hero-content fade-in">
+            <h1 class="hero-title">Colors Logic,<br>Designs Magic.</h1>
+            <p class="hero-subtitle">色彩検定1級の知識と確かなコーディング技術で、企業の想いを「伝わる」形に。<br>CVR向上に貢献するWebデザインを提供します。</p>
+            <div class="hero-buttons">
+                <a href="#works" class="btn btn-primary">実績を見る</a>
+                <a href="#contact" class="btn" style="background-color: transparent; border: 2px solid white; color: white;">お問い合わせ</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. 自己紹介セクション -->
+    <section id="about" class="container">
+        <h2 class="section-title fade-in">Who I Am</h2>
+        <div class="about-content fade-in">
+            <div class="about-image">
+                <!-- 清潔感のあるカジュアルな男性のダミー画像 -->
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=400" alt="山田太郎 プロフィール画像">
+            </div>
+            <div class="about-text">
+                <p>はじめまして、Webデザイナーの<strong>山田太郎</strong>です。</p>
+                <p>都内の制作会社で3年間、企業のコーポレートサイトや商品LPの制作に従事し、現在はフリーランスとして活動しています。</p>
+                <p>私の強みは、ただ綺麗なだけでなく、<span class="highlight">色彩心理学に基づいた配色設計</span>が得意な点です。「信頼感を与える青」「購買意欲をそそる赤」など、目的に合わせた色使いでビジネスの課題解決をサポートします。</p>
+                
+                <div class="hobbies">
+                    <p style="margin: 0;"><strong>趣味:</strong> 街中の看板の配色分析、カフェ巡り。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. スキルセクション -->
+    <section id="skills" style="background-color: var(--card-bg);">
+        <div class="container">
+            <h2 class="section-title fade-in">My Skills</h2>
+            <div class="skills-container">
+                
+                <!-- Design Skills -->
+                <div class="skill-category fade-in">
+                    <h3>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+                        Design
+                    </h3>
+                    <ul class="skill-list">
+                        <li>
+                            <span class="skill-name">Figma / Adobe XD</span>
+                            <span class="skill-desc">ワイヤーフレーム・プロトタイプ作成</span>
+                        </li>
+                        <li>
+                            <span class="skill-name">Photoshop</span>
+                            <span class="skill-desc">写真補正・バナー作成</span>
+                        </li>
+                        <li>
+                            <span class="skill-name">Illustrator</span>
+                            <span class="skill-desc">ロゴ・アイコン作成</span>
+                        </li>
+                        <li>
+                            <span class="skill-name">色彩検定1級</span>
+                            <span class="skill-desc">AFT認定 / 論理的な色彩設計</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Development Skills -->
+                <div class="skill-category fade-in" style="transition-delay: 0.2s;">
+                    <h3>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                        Development
+                    </h3>
+                    <ul class="skill-list">
+                        <li>
+                            <span class="skill-name">HTML5</span>
+                            <span class="skill-desc">セマンティックなマークアップ</span>
+                        </li>
+                        <li>
+                            <span class="skill-name">CSS3 / SCSS</span>
+                            <span class="skill-desc">Flexbox, Grid, BEM設計</span>
+                        </li>
+                        <li>
+                            <span class="skill-name">JavaScript</span>
+                            <span class="skill-desc">DOM操作, インタラクティブなアニメーション</span>
+                        </li>
+                        <li>
+                            <span class="skill-name">WordPress</span>
+                            <span class="skill-desc">オリジナルテーマ作成・カスタマイズ</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 実績セクション -->
+    <section id="works" class="container">
+        <h2 class="section-title fade-in">Selected Works</h2>
+        <div class="works-grid">
+            
+            <!-- Case 1 -->
+            <article class="work-card fade-in">
+                <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800" alt="コーポレートサイト制作実績" class="work-image">
+                <div class="work-info">
+                    <span class="work-category">Corporate Site</span>
+                    <h3>株式会社テックスタイル</h3>
+                    <p class="work-desc">信頼感を重視したネイビー基調のデザイン。レスポンシブ対応によりスマホからの問い合わせが120%増加。</p>
+                </div>
+            </article>
+
+            <!-- Case 2 -->
+            <article class="work-card fade-in" style="transition-delay: 0.1s;">
+                <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=800" alt="LP制作実績" class="work-image">
+                <div class="work-info">
+                    <span class="work-category">Landing Page</span>
+                    <h3>美容液「Lumiere」</h3>
+                    <p class="work-desc">ターゲット層（30代女性）に響くゴールドとピンクの配色。FV（ファーストビュー）の離脱率改善に貢献。</p>
+                </div>
+            </article>
+
+            <!-- Case 3 -->
+            <article class="work-card fade-in" style="transition-delay: 0.2s;">
+                <img src="https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&q=80&w=800" alt="店舗サイト制作実績" class="work-image">
+                <div class="work-info">
+                    <span class="work-category">Shop Site</span>
+                    <h3>カフェ「Sun & Beans」</h3>
+                    <p class="work-desc">暖色系で居心地の良さを表現。メニューのシズル感を引き立てるレイアウト設計。</p>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- 5. お問い合わせセクション -->
+    <section id="contact">
+        <div class="container contact-wrapper">
+            <h2 class="section-title fade-in">Get In Touch</h2>
+            <p class="contact-text fade-in">制作のご依頼、お見積もり、その他ご相談はお気軽にどうぞ。<br>2営業日以内に返信いたします。</p>
+            
+            <form class="contact-form fade-in" onsubmit="event.preventDefault(); alert('デモサイトのため送信されません。');">
+                <div class="form-group">
+                    <label for="name">お名前</label>
+                    <input type="text" id="name" class="form-control" required placeholder="例：山田 太郎">
+                </div>
+                <div class="form-group">
+                    <label for="email">メールアドレス</label>
+                    <input type="email" id="email" class="form-control" required placeholder="例：info@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="message">お問い合わせ内容</label>
+                    <textarea id="message" class="form-control" required placeholder="ご自由にお書きください..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="align-self: center; margin-top: 10px;">送信する</button>
+            </form>
+
+            <!-- SNSリンク -->
+            <div class="social-links fade-in">
+                <!-- X (Twitter) -->
+                <a href="#" class="social-icon" aria-label="X (Twitter)">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                </a>
+                <!-- Instagram -->
+                <a href="#" class="social-icon" aria-label="Instagram">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- フッター -->
+    <footer>
+        <p>&copy; 2024 Yamada Taro. All Rights Reserved.</p>
+    </footer>
+
+    <!-- JavaScript 処理 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. ダークモードの切り替え機能
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const rootElement = document.documentElement;
+            
+            // ユーザーの過去の設定またはOSの環境設定から初期テーマを決定
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme) {
+                rootElement.setAttribute('data-theme', savedTheme);
+            } else if (prefersDark) {
+                rootElement.setAttribute('data-theme', 'dark');
+            }
+
+            // ボタンクリック時の処理
+            themeToggleBtn.addEventListener('click', () => {
+                const currentTheme = rootElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                rootElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme); // 設定を保存
+            });
+
+            // 2. モバイル用ハンバーガーメニュー
+            const menuToggle = document.getElementById('mobile-menu');
+            const navLinks = document.querySelector('.nav-links');
+            const navItems = document.querySelectorAll('.nav-links li a');
+
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+
+            // リンククリック時にメニューを閉じる
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    navLinks.classList.remove('active');
+                });
+            });
+
+            // 3. スクロール時のフェードインアニメーション (Intersection Observer API を使用)
+            const faders = document.querySelectorAll('.fade-in');
+            
+            const appearOptions = {
+                threshold: 0.15, // 要素が15%見えたら発火
+                rootMargin: "0px 0px -50px 0px" // 少し早めに発火させる調整
+            };
+
+            const appearOnScroll = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) {
+                        return;
+                    } else {
+                        // 画面に入ったらクラスを追加し、監視を終了
+                        entry.target.classList.add('appear');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, appearOptions);
+
+            faders.forEach(fader => {
+                appearOnScroll.observe(fader);
+            });
+
+            // 4. スムーススクロール (アンカーリンククリック時)
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        const headerOffset = 70; // 固定ヘッダーの高さ分を考慮
+                        const elementPosition = targetElement.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+  
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: "smooth"
+                        });
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
